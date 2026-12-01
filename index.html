@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SnapDown — Download Videos &amp; Audio from Facebook, Instagram &amp; YouTube</title>
+<meta name="description" content="Paste a link and download videos or MP3 audio from Facebook, Instagram, YouTube, TikTok and more. Free, no sign-up.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand-mark">UK14EXPLORER™</div>
+  <div class="logo">⬇️ <span>Snap</span>Down</div>
+  <p class="tagline">Videos &amp; audio, straight from the link.</p>
+</header>
+
+<main class="wrap">
+  <section class="card">
+    <div class="platforms" id="platforms">
+      <span data-host="youtube">▶️ YouTube</span>
+      <span data-host="instagram">📸 Instagram</span>
+      <span data-host="facebook">👍 Facebook</span>
+      <span data-host="tiktok">🎵 TikTok</span>
+      <span data-host="other">🌐 + more</span>
+    </div>
+
+    <div class="input-row">
+      <input id="url" type="url" inputmode="url" autocomplete="off" spellcheck="false"
+        placeholder="Paste a video link here — YouTube, Instagram, Facebook, TikTok…">
+      <button id="pasteBtn" type="button" title="Paste from clipboard">📋</button>
+    </div>
+    <p id="detected" class="detected"></p>
+
+    <div class="options">
+      <div class="seg" id="modeSeg">
+        <button type="button" data-mode="video" class="active">🎬 Video</button>
+        <button type="button" data-mode="audio">🎧 Audio (MP3)</button>
+      </div>
+      <select id="quality" aria-label="Video quality">
+        <option value="720" selected>720p HD</option>
+        <option value="1080">1080p Full HD</option>
+        <option value="480">480p</option>
+        <option value="360">360p</option>
+        <option value="max">Best quality</option>
+      </select>
+    </div>
+
+    <button id="fetchBtn" type="button" class="fetch">Get Download Link →</button>
+
+    <div id="status" class="status" hidden></div>
+    <div id="result" class="result" hidden></div>
+  </section>
+
+  <section class="how">
+    <h2>How it works</h2>
+    <ol>
+      <li><b>Copy</b> the link of any public video — a YouTube video or Short, an Instagram reel, a Facebook video, a TikTok.</li>
+      <li><b>Paste</b> it above and pick Video or Audio (MP3).</li>
+      <li><b>Download</b> — the file comes straight to your phone or computer. No account, no app, no watermark.</li>
+    </ol>
+    <p class="note">Download links expire after a few minutes, so tap Download right away. Private, age-restricted or login-only videos can't be fetched. Only download videos you have the right to save — respect the creator.</p>
+  </section>
+
+  <footer>
+    <p>SnapDown · Free video &amp; audio downloader · Works with YouTube, Instagram, Facebook, TikTok, X, Twitch, Vimeo &amp; more.</p>
+    <p class="copyright">© UK14EXPLORER</p>
+    <p class="made-by">Made by Devam</p>
+  </footer>
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
