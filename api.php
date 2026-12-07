@@ -63,6 +63,33 @@ $instances = [
     'https://api.cobalt.liubquanti.click',
 ];
 
+// Cobalt sometimes hands back a tunnel URL that streams 0 bytes (HTTP 200,
+// empty body) for videos it cannot actually fetch — the browser then saves a
+// 0 KB "corrupted" file. Verify the link really serves data before returning
+// it: GET the URL and abort as soon as the first bytes arrive. Returns true
+// only if at least one byte was received.
+function verifyStreamUrl($url) {
+    $got = 0;
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => false,
+        CURLOPT_FOLLOWLOCATION => true,
+        CURLOPT_MAXREDIRS => 5,
+        CURLOPT_TIMEOUT => 20,
+        CURLOPT_CONNECTTIMEOUT => 8,
+        CURLOPT_USERAGENT => 'SnapDown/1.0',
+        CURLOPT_WRITEFUNCTION => function ($ch, $data) use (&$got) {
+            $got += strlen($data);
+            // Enough to prove the stream is real; abort the rest.
+            return ($got >= 1024) ? 0 : strlen($data);
+        },
+    ]);
+    curl_exec($ch);
+    $http = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+    return $got > 0 && ($http === 200 || $http === 206);
+}
+
 $lastError = 'The download service did not respond. Please try again in a minute.';
 // Codes that are worth retrying — the shared instance fails these sometimes
 // (YouTube rate-limits its IP) and the same request often works a moment later.
@@ -116,6 +143,12 @@ foreach ($instances as $base) {
     }
 
     if ($j['status'] === 'tunnel' || $j['status'] === 'redirect') {
+        // The link must actually serve data — an empty tunnel saves a 0 KB file.
+        if (!verifyStreamUrl($j['url'])) {
+            $lastError = 'The download link came back empty for this video — the service could not fetch it. Try again in a few minutes, or try a different video.';
+            if ($attempt < 3) { sleep(2); continue; }
+            break;
+        }
         echo json_encode([
             'ok' => true,
             'status' => $j['status'],
@@ -128,11 +161,19 @@ foreach ($instances as $base) {
     if ($j['status'] === 'picker') {
         $items = [];
         foreach ((array)($j['picker'] ?? []) as $p) {
+            $u = $p['url'] ?? '';
+            // Drop dead links instead of handing the user a 0 KB file.
+            if ($u === '' || !verifyStreamUrl($u)) continue;
             $items[] = [
                 'type' => $p['type'] ?? 'video',
-                'url' => $p['url'] ?? '',
+                'url' => $u,
                 'thumb' => $p['thumb'] ?? '',
             ];
+        }
+        if (!$items) {
+            $lastError = 'The download links came back empty for this post — the service could not fetch it. Try again in a few minutes, or try a different link.';
+            if ($attempt < 3) { sleep(2); continue; }
+            break;
         }
         echo json_encode(['ok' => true, 'status' => 'picker', 'picker' => $items, 'audio' => $j['audio'] ?? null]);
         exit;
